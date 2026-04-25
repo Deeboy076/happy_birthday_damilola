@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Media 📸</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Orbitron';
+    background: radial-gradient(circle, #0a0a0a, #000);
+    color: white;
+    text-align: center;
+    padding-bottom: 70px;
+    padding-top: 20px;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.hud-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(10,10,10,0.95);
+    border-top: 1px solid #FFD700;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 0;
+    z-index: 9999;
+    backdrop-filter: blur(8px);
+}
+
+.hud-nav span {
+    color: #FFD700;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-shadow: 0 0 10px #000;
+}
+
+.hud-nav span:hover {
+    transform: scale(1.2);
+    text-shadow: 0 0 20px #FFD700;
+}
+
+.hud-nav span:active {
+    transform: scale(0.9);
+}
+
+h1 {
+    color: #FFD700;
+    margin-bottom: 30px;
+    text-shadow: 0 0 20px #FFD700;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.media-item {
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    overflow: hidden;
+    background: rgba(255,215,0,0.05);
+    box-shadow: 0 0 15px #FFD700;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards;
+    animation-delay: calc(var(--i) * 0.2s);
+    position: relative;
+}
+
+.download-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(255,215,0,0.9);
+    color: black;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 18px;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.download-btn:hover {
+    background: #FFD700;
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.media-item:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #FFD700;
+}
+
+img, video {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+    border-radius: 10px;
+    margin: 0;
+}
+
+video {
+    height: 200px;
+}
+
+/* GENERAL TEXT SCALING */
+h1 {
+    font-size: clamp(18px, 4vw, 28px);
+}
+
+p {
+    font-size: clamp(12px, 3.5vw, 16px);
+}
+
+@media screen and (max-width: 768px) {
+    .media-gallery {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 15px;
+    }
+
+    .media-item {
+        max-width: 100%;
+    }
+
+    img {
+        height: 250px;
+    }
+
+    video {
+        height: 200px;
+    }
+
+    .download-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+    }
+
+    h1 {
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    body {
+        padding-top: 10px;
+    }
+
+    .hud-nav span {
+        font-size: 18px;
+        padding: 8px 12px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .media-gallery {
+        padding: 5px;
+        gap: 10px;
+    }
+
+    img {
+        height: 200px;
+    }
+
+    video {
+        height: 150px;
+    }
+
+    .download-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+        bottom: 8px;
+        right: 8px;
+    }
+
+    h1 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .hud-nav span {
+        font-size: 16px;
+        padding: 6px 10px;
+    }
+}
+
+/* MUSIC PLAYER */
+.music-player {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 300px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    z-index: 10000;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(100px);
+    opacity: 0;
+}
+
+.music-player.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.music-player.minimized {
+    width: 60px;
+    height: 60px;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.music-player.minimized .player-content {
+    display: none;
+}
+
+.music-player.minimized::before {
+    content: '🎵';
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.player-title {
+    color: #FFD700;
+    font-size: 14px;
+    font-weight: 600;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.minimize-btn, .expand-btn {
+    background: none;
+    border: none;
+    color: #FFD700;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+.minimize-btn:hover, .expand-btn:hover {
+    background: rgba(255, 215, 0, 0.2);
+    transform: scale(1.1);
+}
+
+.track-info {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.track-title {
+    color: #FFD700;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.track-artist {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    margin: 5px 0 0 0;
+}
+
+.progress-container {
+    margin-bottom: 15px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD700, #FFA500);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.time-display {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 5px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.control-btn {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #000;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.control-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.control-btn:active {
+    transform: scale(0.95);
+}
+
+.control-btn.play-pause {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+}
+
+.volume-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.volume-btn {
+    background: none;
+    border: none;
+    color: #FFD700;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+.volume-btn:hover {
+    background: rgba(255, 215, 0, 0.2);
+    transform: scale(1.1);
+}
+
+.volume-slider {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+}
+
+.volume-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD700, #FFA500);
+    border-radius: 2px;
+    width: 70%;
+    transition: width 0.1s;
+}
+
+.playlist {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+.playlist::-webkit-scrollbar {
+    width: 4px;
+}
+
+.playlist::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+.playlist::-webkit-scrollbar-thumb {
+    background: #FFD700;
+    border-radius: 2px;
+}
+
+.playlist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 5px;
+}
+
+.playlist-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.playlist-item.active {
+    background: rgba(255, 215, 0, 0.2);
+    border-left: 3px solid #FFD700;
+}
+
+.playlist-item .track-number {
+    color: #FFD700;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 20px;
+}
+
+.playlist-item .track-details h4 {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.playlist-item .track-details p {
+    margin: 3px 0 0 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 11px;
+}
+
+/* MOBILE RESPONSIVE MUSIC PLAYER */
+@media screen and (max-width: 768px) {
+    .music-player {
+        width: 280px;
+        bottom: 85px;
+        right: 10px;
+        left: 10px;
+        right: auto;
+        margin: 0 auto;
+    }
+    
+    .music-player.minimized {
+        width: 50px;
+        height: 50px;
+        right: 10px;
+        left: auto;
+    }
+    
+    .player-title {
+        font-size: 12px;
+    }
+    
+    .track-title {
+        font-size: 14px;
+    }
+    
+    .track-artist {
+        font-size: 11px;
+    }
+    
+    .control-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+    }
+    
+    .control-btn.play-pause {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+    }
+    
+    .playlist-item .track-details h4 {
+        font-size: 12px;
+    }
+    
+    .playlist-item .track-details p {
+        font-size: 10px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .music-player {
+        width: 260px;
+        bottom: 80px;
+        left: 5px;
+        right: 5px;
+    }
+    
+    .music-player.minimized {
+        width: 45px;
+        height: 45px;
+        right: 5px;
+    }
+    
+    .player-title {
+        font-size: 11px;
+    }
+    
+    .track-title {
+        font-size: 13px;
+    }
+    
+    .control-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+    
+    .control-btn.play-pause {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>📸 DUO MEDIA</h1>
+
+<div class="media-gallery">
+    <div class="media-item" style="--i: 1">
+        <img src="img1.jpg" alt="Memory 1">
+        <a href="img1.jpg" download class="download-btn" title="Download Image">⬇️</a>
+    </div>
+    <div class="media-item" style="--i: 2">
+        <img src="img2.jpg" alt="Memory 2">
+        <a href="img2.jpg" download class="download-btn" title="Download Image">⬇️</a>
+    </div>
+    <div class="media-item" style="--i: 3"><video controls src="vid1.mp4"></video></div>
+    <div class="media-item" style="--i: 4"><video controls src="vid2.mp4"></video></div>
+    <div class="media-item" style="--i: 5"><video controls src="vid3.mp4"></video></div>
+    <div class="media-item" style="--i: 6"><video controls src="vid4.mp4"></video></div>
+</div>
+
+<script>
+
+function getProgress(){
+    return parseInt(localStorage.getItem("progress")) || 0;
+}
+
+window.onload = function(){
+    if(getProgress() < 2){
+        window.location.href = "story.html";
+    }
+    localStorage.setItem("progress", 3);
+};
+
+</script>
+
+<script>
+// MUSIC PLAYER FUNCTIONALITY - PERSISTENT ACROSS WEBSITE
+const playlist = [
+    {
+        title: "Happy Birthday",
+        artist: "Traditional",
+        src: "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
+    },
+    {
+        title: "Birthday Song",
+        artist: "The Beatles",
+        src: "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
+    },
+    {
+        title: "Celebration",
+        artist: "Kool & The Gang",
+        src: "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
+    }
+];
+
+let currentTrackIndex = parseInt(localStorage.getItem('currentTrackIndex')) || 0;
+let isPlaying = JSON.parse(localStorage.getItem('isPlaying')) || false;
+let volume = parseFloat(localStorage.getItem('volume')) || 0.7;
+let currentTime = parseFloat(localStorage.getItem('currentTime')) || 0;
+let musicPausedByVideo = false;
+
+const audio = new Audio();
+audio.volume = volume;
+audio.preload = 'auto';
+
+// Set initial track
+loadTrack(currentTrackIndex);
+
+function initMusicPlayer() {
+    const player = document.getElementById('musicPlayer');
+    const playlistContainer = document.getElementById('playlist');
+    
+    // Create playlist items
+    playlist.forEach((track, index) => {
+        const item = document.createElement('div');
+        item.className = `playlist-item ${index === currentTrackIndex ? 'active' : ''}`;
+        item.onclick = () => playTrack(index);
+        item.innerHTML = `
+            <div class="track-number">${index + 1}</div>
+            <div class="track-details">
+                <h4>${track.title}</h4>
+                <p>${track.artist}</p>
+            </div>
+        `;
+        playlistContainer.appendChild(item);
+    });
+    
+    // Set initial volume
+    updateVolumeDisplay();
+    
+    // Set initial play state
+    updatePlayPauseButton();
+    
+    // Auto-play if was playing before and not paused by video
+    if (isPlaying && !musicPausedByVideo) {
+        audio.currentTime = currentTime;
+        audio.play().catch(() => {
+            isPlaying = false;
+            updatePlayPauseButton();
+        });
+    }
+    
+    // Show player after a delay
+    setTimeout(() => {
+        player.classList.add('show');
+    }, 1000);
+    
+    // Monitor for video playback to pause music
+    monitorVideos();
+}
+
+function loadTrack(index) {
+    const track = playlist[index];
+    audio.src = track.src;
+    document.getElementById('currentTrackTitle').textContent = track.title;
+    document.getElementById('currentTrackArtist').textContent = track.artist;
+    
+    // Update active playlist item
+    document.querySelectorAll('.playlist-item').forEach((item, i) => {
+        item.classList.toggle('active', i === index);
+    });
+    
+    localStorage.setItem('currentTrackIndex', index);
+}
+
+function playTrack(index) {
+    if (currentTrackIndex !== index) {
+        currentTrackIndex = index;
+        loadTrack(index);
+    }
+    
+    // Resume from video pause if needed
+    musicPausedByVideo = false;
+    localStorage.setItem('musicPausedByVideo', false);
+    
+    audio.play();
+    isPlaying = true;
+    updatePlayPauseButton();
+    localStorage.setItem('isPlaying', true);
+}
+
+function togglePlayPause() {
+    if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        musicPausedByVideo = false;
+        localStorage.setItem('musicPausedByVideo', false);
+    } else {
+        audio.play();
+        isPlaying = true;
+    }
+    updatePlayPauseButton();
+    localStorage.setItem('isPlaying', isPlaying);
+}
+
+function updatePlayPauseButton() {
+    const btn = document.getElementById('playPauseBtn');
+    btn.textContent = isPlaying ? '⏸' : '▶';
+}
+
+function nextTrack() {
+    currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+    playTrack(currentTrackIndex);
+}
+
+function previousTrack() {
+    currentTrackIndex = currentTrackIndex > 0 ? currentTrackIndex - 1 : playlist.length - 1;
+    playTrack(currentTrackIndex);
+}
+
+function seek(event) {
+    const progressBar = document.getElementById('progressBar');
+    const rect = progressBar.getBoundingClientRect();
+    const percent = (event.clientX - rect.left) / rect.width;
+    audio.currentTime = percent * audio.duration;
+}
+
+function setVolume(event) {
+    const volumeSlider = document.querySelector('.volume-slider');
+    const rect = volumeSlider.getBoundingClientRect();
+    const percent = (event.clientX - rect.left) / rect.width;
+    volume = Math.max(0, Math.min(1, percent));
+    audio.volume = volume;
+    updateVolumeDisplay();
+    localStorage.setItem('volume', volume);
+}
+
+function toggleMute() {
+    if (audio.volume > 0) {
+        audio.volume = 0;
+        document.getElementById('volumeBtn').textContent = '🔇';
+    } else {
+        audio.volume = volume;
+        document.getElementById('volumeBtn').textContent = '🔊';
+    }
+}
+
+function updateVolumeDisplay() {
+    const volumeFill = document.getElementById('volumeFill');
+    volumeFill.style.width = `${volume * 100}%`;
+    document.getElementById('volumeBtn').textContent = volume > 0 ? '🔊' : '🔇';
+}
+
+function updateProgress() {
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalTimeEl = document.getElementById('totalTime');
+    
+    if (audio.duration) {
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressFill.style.width = `${percent}%`;
+        
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+        totalTimeEl.textContent = formatTime(audio.duration);
+        
+        localStorage.setItem('currentTime', audio.currentTime);
+    }
+}
+
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function togglePlayer() {
+    const player = document.getElementById('musicPlayer');
+    player.classList.toggle('minimized');
+}
+
+function monitorVideos() {
+    // Monitor all video elements on the page
+    const videos = document.querySelectorAll('video');
+    
+    videos.forEach(video => {
+        video.addEventListener('play', () => {
+            if (isPlaying && !audio.paused) {
+                audio.pause();
+                musicPausedByVideo = true;
+                localStorage.setItem('musicPausedByVideo', true);
+                updatePlayPauseButton();
+            }
+        });
+        
+        video.addEventListener('pause', () => {
+            // Only resume if music was paused by video and user didn't manually pause
+            if (musicPausedByVideo && !audio.paused) {
+                // Don't auto-resume, let user control music manually
+            }
+        });
+        
+        video.addEventListener('ended', () => {
+            // Video ended, but don't auto-resume music
+            musicPausedByVideo = false;
+            localStorage.setItem('musicPausedByVideo', false);
+        });
+    });
+}
+
+// Audio event listeners
+audio.addEventListener('timeupdate', updateProgress);
+audio.addEventListener('ended', nextTrack);
+audio.addEventListener('loadedmetadata', updateProgress);
+
+// Initialize player when page loads
+document.addEventListener('DOMContentLoaded', initMusicPlayer);
+
+// Save state before page unload
+window.addEventListener('beforeunload', () => {
+    localStorage.setItem('currentTime', audio.currentTime);
+    localStorage.setItem('isPlaying', isPlaying);
+    localStorage.setItem('musicPausedByVideo', musicPausedByVideo);
+});
+
+// Resume music if it was paused by video and user navigates back
+window.addEventListener('load', () => {
+    musicPausedByVideo = JSON.parse(localStorage.getItem('musicPausedByVideo')) || false;
+});
+</script>
+
+<div class="hud-nav">
+    <span onclick="location.href='index.html'" title="Home">🏠</span>
+    <span onclick="location.href='story.html'" title="Story">📖</span>
+    <span onclick="location.href='media.html'" title="Media">📸</span>
+    <span onclick="location.href='gift.html'" title="Gift">🎁</span>
+</div>
+
+<footer style="text-align: center; padding: 10px; color: #FFD700; font-size: 12px; text-shadow: 0 0 5px #000; position: relative; z-index: 9998;">
+    © 2026 Deeboy. All rights reserved.
+</footer>
+
+<!-- MUSIC PLAYER -->
+<div class="music-player minimized" id="musicPlayer">
+    <div class="player-content">
+        <div class="player-header">
+            <div class="player-title">🎵 Playlist</div>
+            <button class="minimize-btn" onclick="togglePlayer()">−</button>
+        </div>
+        
+        <div class="track-info">
+            <h3 class="track-title" id="currentTrackTitle">Select a track</h3>
+            <p class="track-artist" id="currentTrackArtist">Choose from playlist</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" onclick="seek(event)">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-display">
+                <span id="currentTime">0:00</span>
+                <span id="totalTime">0:00</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="previousTrack()">⏮</button>
+            <button class="control-btn play-pause" id="playPauseBtn" onclick="togglePlayPause()">▶</button>
+            <button class="control-btn" onclick="nextTrack()">⏭</button>
+        </div>
+        
+        <div class="volume-container">
+            <button class="volume-btn" id="volumeBtn" onclick="toggleMute()">🔊</button>
+            <div class="volume-slider" onclick="setVolume(event)">
+                <div class="volume-fill" id="volumeFill"></div>
+            </div>
+        </div>
+        
+        <div class="playlist" id="playlist">
+            <!-- Playlist items will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
